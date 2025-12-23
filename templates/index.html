@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Showroom Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fas fa-car"></i>
+            <h2>CAR SHOWROOM</h2>
+        </div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" data-page="dashboard">
+                <i class="fas fa-home"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-page="cars">
+                <i class="fas fa-car"></i>
+                <span>Car Management</span>
+            </a>
+            <a href="#" class="nav-item" data-page="customers">
+                <i class="fas fa-users"></i>
+                <span>Customers</span>
+            </a>
+            <a href="#" class="nav-item" data-page="sales">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Sales & Booking</span>
+            </a>
+            <a href="#" class="nav-item" data-page="loans">
+                <i class="fas fa-calculator"></i>
+                <span>Loan Calculator</span>
+            </a>
+            <a href="#" class="nav-item" data-page="reports">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard-page" class="page active">
+            <div class="page-header">
+                <h1><i class="fas fa-home"></i> Dashboard</h1>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-car"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-cars">0</h3>
+                        <p>Total Cars</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-customers">0</h3>
+                        <p>Total Customers</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                        <i class="fas fa-shopping-cart"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-sales">0</h3>
+                        <p>Total Sales</p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h3 id="total-revenue">$0</h3>
+                        <p>Total Revenue</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-section">
+                <div class="card">
+                    <h2><i class="fas fa-clock"></i> Recent Sales</h2>
+                    <div id="recent-sales-list" class="list-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Car Management Page -->
+        <div id="cars-page" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-car"></i> Car Management</h1>
+                <button class="btn btn-primary" onclick="showAddCarModal()">
+                    <i class="fas fa-plus"></i> Add New Car
+                </button>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="car-search" placeholder="Search by brand or model..." onkeyup="searchCars()">
+                <button class="btn btn-secondary" onclick="searchByPriceRange()">
+                    <i class="fas fa-filter"></i> Price Range Filter
+                </button>
+                <button class="btn btn-secondary" onclick="loadCars()">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+            </div>
+
+            <div id="cars-grid-container" class="cars-grid">
+                <!-- Car cards will be loaded here dynamically -->
+            </div>
+        </div>
+
+        <!-- Customers Page -->
+        <div id="customers-page" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-users"></i> Customer Management</h1>
+                <button class="btn btn-primary" onclick="showAddCustomerModal()">
+                    <i class="fas fa-user-plus"></i> Add New Customer
+                </button>
+            </div>
+
+            <div class="table-container">
+                <table id="customers-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Phone</th>
+                            <th>Email</th>
+                            <th>Address</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customers-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Sales & Booking Page -->
+        <div id="sales-page" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-shopping-cart"></i> Sales & Booking Management</h1>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('booking-tab')">Booking Queue</button>
+                <button class="tab-btn" onclick="showTab('record-sale-tab')">Record Sale</button>
+                <button class="tab-btn" onclick="showTab('sales-history-tab')">Sales History</button>
+            </div>
+
+            <div id="booking-tab" class="tab-content active">
+                <button class="btn btn-primary" onclick="showAddBookingModal()">
+                    <i class="fas fa-plus"></i> Add to Queue
+                </button>
+                <button class="btn btn-success" onclick="processNextBooking()">
+                    <i class="fas fa-forward"></i> Process Next
+                </button>
+                <div id="booking-queue-list" class="list-container"></div>
+            </div>
+
+            <div id="record-sale-tab" class="tab-content">
+                <div class="form-container">
+                    <h3>Record New Sale</h3>
+                    <form onsubmit="recordSale(event)">
+                        <div class="form-group">
+                            <label>Customer ID:</label>
+                            <input type="number" id="sale-customer-id" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Car ID:</label>
+                            <input type="number" id="sale-car-id" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Sale Price:</label>
+                            <input type="number" step="0.01" id="sale-price" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Payment Mode:</label>
+                            <select id="sale-payment-mode">
+                                <option>Cash</option>
+                                <option>Card</option>
+                                <option>Loan</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Record Sale
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="sales-history-tab" class="tab-content">
+                <div class="table-container">
+                    <table id="sales-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Car</th>
+                                <th>Customer</th>
+                                <th>Date</th>
+                                <th>Price</th>
+                                <th>Payment</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sales-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Calculator Page -->
+        <div id="loans-page" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-calculator"></i> Loan Calculator & Management</h1>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('emi-calc-tab')">EMI Calculator</button>
+                <button class="tab-btn" onclick="showTab('record-loan-tab')">Record Loan</button>
+                <button class="tab-btn" onclick="showTab('loan-history-tab')">Loan History</button>
+            </div>
+
+            <div id="emi-calc-tab" class="tab-content active">
+                <div class="loan-calculator">
+                    <div class="calc-inputs">
+                        <div class="form-group">
+                            <label>Car Price ($):</label>
+                            <input type="number" id="calc-car-price" step="0.01" value="10000">
+                        </div>
+                        <div class="form-group">
+                            <label>Down Payment ($):</label>
+                            <input type="number" id="calc-down-payment" step="0.01" value="1000">
+                        </div>
+                        <div class="form-group">
+                            <label>Interest Rate (% p.a.):</label>
+                            <input type="number" id="calc-interest-rate" step="0.01" value="8.5">
+                        </div>
+                        <div class="form-group">
+                            <label>Tenure (months):</label>
+                            <input type="number" id="calc-tenure" value="60">
+                        </div>
+                        <button class="btn btn-primary" onclick="calculateEMI()">
+                            <i class="fas fa-calculator"></i> Calculate EMI
+                        </button>
+                    </div>
+                    <div id="emi-results" class="emi-results">
+                        <h3 style="margin-bottom: 20px; color: #2c3e50; text-align: center;">Loan Breakdown</h3>
+                        <div style="text-align: center; color: #95a5a6; padding: 40px;">
+                            <i class="fas fa-calculator" style="font-size: 48px; margin-bottom: 15px;"></i>
+                            <p>Click "Calculate EMI" to see loan details</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div id="loan-charts" style="display: none;">
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-pie"></i> Payment Breakdown</h3>
+                            <canvas id="paymentPieChart"></canvas>
+                        </div>
+                        <div class="chart-card">
+                            <h3><i class="fas fa-chart-line"></i> Payment Over Time</h3>
+                            <canvas id="paymentLineChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Amortization Table -->
+                    <div class="card" style="margin-top: 20px;">
+                        <h3><i class="fas fa-table"></i> Payment Schedule (First 12 Months)</h3>
+                        <div class="table-container">
+                            <table id="amortization-table">
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>EMI</th>
+                                        <th>Principal</th>
+                                        <th>Interest</th>
+                                        <th>Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="amortization-tbody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Financial Insights -->
+                    <div class="insights-grid">
+                        <div class="insight-card">
+                            <div class="insight-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <div class="insight-info">
+                                <h4>Effective Interest Rate</h4>
+                                <p id="effective-rate">-</p>
+                            </div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                            <div class="insight-info">
+                                <h4>Interest as % of Total</h4>
+                                <p id="interest-percentage">-</p>
+                            </div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <i class="fas fa-calendar-alt"></i>
+                            </div>
+                            <div class="insight-info">
+                                <h4>Loan Duration</h4>
+                                <p id="loan-duration">-</p>
+                            </div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                                <i class="fas fa-piggy-bank"></i>
+                            </div>
+                            <div class="insight-info">
+                                <h4>Down Payment %</h4>
+                                <p id="down-payment-percent">-</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="record-loan-tab" class="tab-content">
+                <div class="form-container">
+                    <h3>Record New Loan</h3>
+                    <form onsubmit="recordLoan(event)">
+                        <div class="form-group">
+                            <label>Customer ID:</label>
+                            <input type="number" id="loan-customer-id" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Car ID:</label>
+                            <input type="number" id="loan-car-id" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Loan Amount ($):</label>
+                            <input type="number" step="0.01" id="loan-amount" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Down Payment ($):</label>
+                            <input type="number" step="0.01" id="loan-down-payment" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Interest Rate (% p.a.):</label>
+                            <input type="number" step="0.01" id="loan-interest-rate" value="8.5" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Tenure (months):</label>
+                            <input type="number" id="loan-tenure" value="60" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Record Loan
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="loan-history-tab" class="tab-content">
+                <div class="loan-summary" id="loan-summary"></div>
+                <div class="table-container">
+                    <table id="loans-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Car</th>
+                                <th>Amount</th>
+                                <th>Tenure</th>
+                                <th>EMI</th>
+                                <th>Rate</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Track</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loans-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports Page -->
+        <div id="reports-page" class="page">
+            <div class="page-header">
+                <h1><i class="fas fa-chart-bar"></i> Reports & Analytics</h1>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="report-cards">
+                <div class="report-card">
+                    <h3>Sales Summary</h3>
+                    <div class="report-stat">
+                        <span>Total Sales:</span>
+                        <strong id="report-total-sales">0</strong>
+                    </div>
+                    <div class="report-stat">
+                        <span>Total Revenue:</span>
+                        <strong id="report-total-revenue">$0</strong>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <h3>Inventory Status</h3>
+                    <div class="report-stat">
+                        <span>Total Cars:</span>
+                        <strong id="report-total-cars">0</strong>
+                    </div>
+                    <div class="report-stat">
+                        <span>Available:</span>
+                        <strong id="report-available-cars">0</strong>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <h3>Customer Base</h3>
+                    <div class="report-stat">
+                        <span>Total Customers:</span>
+                        <strong id="report-total-customers">0</strong>
+                    </div>
+                </div>
+
+                <div class="report-card">
+                    <h3>Loan Portfolio</h3>
+                    <div class="report-stat">
+                        <span>Active Loans:</span>
+                        <strong id="report-active-loans">0</strong>
+                    </div>
+                    <div class="report-stat">
+                        <span>Total Financed:</span>
+                        <strong id="report-total-loaned">$0</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="analytics-section">
+                <h2 style="margin-bottom: 20px; color: #2c3e50;">
+                    <i class="fas fa-chart-line"></i> Sales & Revenue Insights
+                </h2>
+                
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-pie"></i> Sales by Brand</h3>
+                        <canvas id="salesByBrandChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-bar"></i> Revenue by Brand</h3>
+                        <canvas id="revenueByBrandChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-line"></i> Sales Trend (6 Months)</h3>
+                        <canvas id="salesTrendChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-credit-card"></i> Payment Methods</h3>
+                        <canvas id="paymentModesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Analysis -->
+            <div class="analytics-section">
+                <h2 style="margin-bottom: 20px; color: #2c3e50;">
+                    <i class="fas fa-warehouse"></i> Inventory Analysis
+                </h2>
+                
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Total Inventory</h4>
+                            <p id="inv-total">0 cars</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Available</h4>
+                            <p id="inv-available">0 cars</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Average Price</h4>
+                            <p id="inv-avg-price">$0</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-gem"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Price Range</h4>
+                            <p id="inv-price-range">$0 - $0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid" style="margin-top: 20px;">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-tags"></i> Cars by Price Range</h3>
+                        <canvas id="priceRangeChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-trophy"></i> Most Popular Models</h3>
+                        <div id="popular-models-list" style="padding: 20px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customer Insights -->
+            <div class="analytics-section">
+                <h2 style="margin-bottom: 20px; color: #2c3e50;">
+                    <i class="fas fa-users"></i> Customer Insights
+                </h2>
+                
+                <div class="chart-card">
+                    <h3><i class="fas fa-crown"></i> Top Customers by Spending</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Rank</th>
+                                    <th>Customer Name</th>
+                                    <th>Purchases</th>
+                                    <th>Total Spent</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-customers-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loan Analytics -->
+            <div class="analytics-section">
+                <h2 style="margin-bottom: 20px; color: #2c3e50;">
+                    <i class="fas fa-calculator"></i> Loan Portfolio Analytics
+                </h2>
+                
+                <div class="insights-grid">
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Total Loans</h4>
+                            <p id="loan-total">0</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Active Loans</h4>
+                            <p id="loan-active">0</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Average Loan Amount</h4>
+                            <p id="loan-avg">$0</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="fas fa-percent"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Avg. Interest Rate</h4>
+                            <p id="loan-interest">0%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="add-car-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add-car-modal')">&times;</span>
+            <h2>Add New Car</h2>
+            <form id="add-car-form" onsubmit="addCar(event)" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Brand:</label>
+                    <input type="text" id="car-brand" name="brand" required>
+                </div>
+                <div class="form-group">
+                    <label>Model:</label>
+                    <input type="text" id="car-model" name="model" required>
+                </div>
+                <div class="form-group">
+                    <label>Year:</label>
+                    <input type="number" id="car-year" name="year" required>
+                </div>
+                <div class="form-group">
+                    <label>Price:</label>
+                    <input type="number" step="0.01" id="car-price" name="price" required>
+                </div>
+                <div class="form-group">
+                    <label>Color:</label>
+                    <input type="text" id="car-color" name="color" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantity:</label>
+                    <input type="number" id="car-quantity" name="quantity" value="1" required>
+                </div>
+                <div class="form-group">
+                    <label>Upload Car Image:</label>
+                    <input type="file" id="car-image" name="image" accept="image/*" onchange="previewImage(event)">
+                    <small style="color: #95a5a6; font-size: 12px;">Supported: JPG, PNG, GIF, WEBP (Max 16MB)</small>
+                    <div id="image-preview" style="margin-top: 10px;"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Car</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-customer-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add-customer-modal')">&times;</span>
+            <h2>Add New Customer</h2>
+            <form onsubmit="addCustomer(event)">
+                <div class="form-group">
+                    <label>Name:</label>
+                    <input type="text" id="customer-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone:</label>
+                    <input type="text" id="customer-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="customer-email">
+                </div>
+                <div class="form-group">
+                    <label>Address:</label>
+                    <textarea id="customer-address" rows="3"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Add Customer</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-booking-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('add-booking-modal')">&times;</span>
+            <h2>Add to Booking Queue</h2>
+            <form onsubmit="addToQueue(event)">
+                <div class="form-group">
+                    <label>Customer Name:</label>
+                    <input type="text" id="booking-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone:</label>
+                    <input type="text" id="booking-phone" required>
+                </div>
+                <div class="form-group">
+                    <label>Car Preference:</label>
+                    <input type="text" id="booking-preference" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Add to Queue</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="loan-track-modal" class="modal">
+        <div class="modal-content" style="max-width: 900px;">
+            <span class="close" onclick="closeModal('loan-track-modal')">&times;</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2><i class="fas fa-chart-line"></i> Loan Progress Tracker</h2>
+                <button class="btn btn-primary" onclick="showRecordPaymentForm()">
+                    <i class="fas fa-plus"></i> Record Payment
+                </button>
+            </div>
+            
+            <div id="loan-track-details" style="margin-top: 20px;">
+                <!-- Loan Info -->
+                <div class="track-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px;">
+                    <h3 id="track-customer-name" style="margin-bottom: 10px;"></h3>
+                    <p id="track-car-info" style="opacity: 0.9;"></p>
+                    <p id="track-loan-date" style="opacity: 0.9; font-size: 14px;"></p>
+                    <input type="hidden" id="current-loan-id">
+                </div>
+                
+                <!-- Record Payment Form (Hidden by default) -->
+                <div id="payment-form-container" style="display: none; margin-bottom: 20px;">
+                    <div class="card">
+                        <h3><i class="fas fa-money-bill-wave"></i> Record Payment</h3>
+                        <form onsubmit="recordPayment(event)" style="margin-top: 15px;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div class="form-group">
+                                    <label>Payment Date:</label>
+                                    <input type="date" id="payment-date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Amount Paid ($):</label>
+                                    <input type="number" step="0.01" id="payment-amount" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Principal Amount ($):</label>
+                                    <input type="number" step="0.01" id="payment-principal" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Interest Amount ($):</label>
+                                    <input type="number" step="0.01" id="payment-interest" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Notes (Optional):</label>
+                                <textarea id="payment-notes" rows="2" style="width: 100%; padding: 10px; border: 2px solid #ecf0f1; border-radius: 8px;"></textarea>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-check"></i> Save Payment
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="hideRecordPaymentForm()">
+                                    Cancel
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Progress Stats -->
+                <div class="insights-grid" style="margin-bottom: 20px;">
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Amount Paid</h4>
+                            <p id="track-paid">$0</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <i class="fas fa-hourglass-half"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Remaining</h4>
+                            <p id="track-remaining">$0</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Months Completed</h4>
+                            <p id="track-months-completed">0</p>
+                        </div>
+                    </div>
+                    <div class="insight-card">
+                        <div class="insight-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-calendar"></i>
+                        </div>
+                        <div class="insight-info">
+                            <h4>Months Remaining</h4>
+                            <p id="track-months-remaining">0</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts -->
+                <div class="charts-grid" style="margin-bottom: 20px;">
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-pie"></i> Repayment Progress</h3>
+                        <canvas id="repaymentPieChart"></canvas>
+                    </div>
+                    <div class="chart-card">
+                        <h3><i class="fas fa-chart-bar"></i> Payment Breakdown</h3>
+                        <canvas id="paymentBreakdownChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="card">
+                    <h3><i class="fas fa-tasks"></i> Overall Progress</h3>
+                    <div style="background: #ecf0f1; border-radius: 10px; height: 30px; overflow: hidden; margin: 10px 0;">
+                        <div id="progress-bar" style="height: 100%; background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); transition: width 0.5s; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;"></div>
+                    </div>
+                    <p id="progress-text" style="text-align: center; color: #95a5a6; margin-top: 10px;"></p>
+                </div>
+                
+                <!-- Payment Status -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3><i class="fas fa-info-circle"></i> Payment Status</h3>
+                    <div id="payment-status-info" style="padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    </div>
+                </div>
+                
+                <!-- Payment History -->
+                <div class="card" style="margin-top: 20px;">
+                    <h3><i class="fas fa-history"></i> Payment History</h3>
+                    <div class="table-container" style="max-height: 300px; overflow-y: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Principal</th>
+                                    <th>Interest</th>
+                                    <th>Balance</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="payment-history-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

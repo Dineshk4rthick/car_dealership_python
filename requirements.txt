@@ -1,0 +1,7 @@
+# Car Showroom Management System - Python Dependencies
+
+# No external dependencies required!
+# SQLite is included with Python standard library
+# Tkinter comes pre-installed with Python
+
+# All dependencies are built-in with Python 3.7+
